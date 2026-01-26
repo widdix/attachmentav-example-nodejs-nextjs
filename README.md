@@ -1,8 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AttachmentAV Next.js Example
+
+This is a [Next.js](https://nextjs.org) example application demonstrating file upload with malware scanning using the [AttachmentAV API](https://attachmentav.com). It showcases how to integrate real-time virus scanning into your web application to protect users from malicious files.
+
+## Architecture Diagram
+
+```
+┌─────────────────┐
+│  User Browser   │
+└────────┬────────┘
+         │
+         │ POST /upload
+         ▼
+┌─────────────────┐
+│ Next.js App     │
+│ (API Route)     │
+└────────┬────────┘
+         │
+         │ POST /v1/scan/sync/binary
+         ▼
+┌─────────────────┐
+│ AttachmentAV    │
+│ API             │
+└─────────────────┘
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ installed
+- An AttachmentAV API key (get one at [https://attachmentav.com](https://attachmentav.com))
+
+### Step 1: Clone and Install Dependencies
+
+```bash
+# Install dependencies
+npm install
+# or
+yarn install
+# or
+pnpm install
+```
+
+### Step 2: Configure API Key
+
+Create a `.env.local` file in the root directory and add your AttachmentAV API key:
+
+```bash
+ATTACHMENTAV_API_KEY=your_api_key_here
+```
+
+### Step 3: Run the Development Server
 
 ```bash
 npm run dev
@@ -10,27 +58,93 @@ npm run dev
 yarn dev
 # or
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Step 4: Test the Application
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000) in your browser. You should see a file upload form where you can:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Select a file from your computer
+2. Click "Upload File"
+3. View the scan results (clean or infected)
+
+## How It Works
+
+### Frontend (`app/page.tsx`)
+
+The frontend is a React component that provides a user-friendly file upload interface:
+
+1. **File Selection**: Uses an HTML file input to let users select files
+2. **Form Submission**: When the form is submitted, it creates a `FormData` object containing the file
+3. **API Call**: Sends a POST request to `/upload` with the file data
+4. **Result Display**: Shows success/error messages based on the scan results
+
+Key features:
+- Disables the form during upload to prevent multiple submissions
+- Displays the selected filename
+- Shows color-coded success (green) or error (red) messages
+- Automatically resets the form after successful upload
+
+### Backend (`app/upload/route.ts`)
+
+The API route handles the server-side logic for malware scanning:
+
+1. **Receive File**: Extracts the file from the incoming FormData request
+2. **Convert to Buffer**: Converts the file to an ArrayBuffer for transmission
+3. **Submit to AttachmentAV**:
+   - Sends the binary data to the AttachmentAV API endpoint
+   - Includes the API key in the `x-api-key` header
+   - Sets `Content-Type: application/octet-stream` for binary data
+4. **Process Results**: Analyzes the scan response:
+   - `status: 'infected'` → Returns 400 error with malware details
+   - `status: 'no'` → Logs warning (file couldn't be scanned)
+   - `status: 'clean'` → Returns success response
+5. **Return Response**: Sends the scan results back to the frontend
+
+### Security Features
+
+- API key is stored in environment variables (never exposed to the client)
+- File validation on both client and server
+- Synchronous scanning ensures malware is detected before the file is processed
+- Error handling for API failures and network issues
+
+### AttachmentAV Integration
+
+The application uses the **synchronous binary scan** endpoint:
+- **Endpoint**: `https://eu.developer.attachmentav.com/v1/scan/sync/binary`
+- **Method**: POST
+- **Authentication**: API key via `x-api-key` header
+- **Content**: Raw binary file data
+
+The API returns a JSON response with:
+```json
+{
+  "status": "clean" | "infected" | "no",
+  // Additional scan metadata
+}
+```
+
+## Project Structure
+
+```
+.
+├── app/
+│   ├── page.tsx           # Frontend file upload form
+│   ├── upload/
+│   │   └── route.ts       # Backend API route for malware scanning
+│   └── ...
+├── .env.local             # Environment variables (create this)
+└── package.json
+```
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [AttachmentAV Documentation](https://attachmentav.com/docs)
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Next.js API Routes](https://nextjs.org/docs/app/building-your-application/routing/route-handlers)
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Remember to add your `ATTACHMENTAV_API_KEY` environment variable in the Vercel project settings.
