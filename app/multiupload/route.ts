@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
         const response = await submitFileForMalwareScan(file);
 
         if (!response.ok) {
-          console.error(`AttachmentAV API error for ${file.name}: ${response.status} ${response.statusText}`);
+          console.error(`attachmentAV API error for ${file.name}: ${response.status} ${response.statusText}`);
           console.error(await response.text());
           return {
             filename: file.name,

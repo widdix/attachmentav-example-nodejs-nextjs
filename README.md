@@ -1,6 +1,6 @@
-# AttachmentAV Next.js Example
+# attachmentAV Next.js Example
 
-This is a [Next.js](https://nextjs.org) example application demonstrating file upload with malware scanning using the [AttachmentAV API](https://attachmentav.com). It showcases how to integrate real-time virus scanning into your web application to protect users from malicious files.
+This is a [Next.js](https://nextjs.org) example application demonstrating file upload with malware scanning using the [attachmentAV API](https://attachmentav.com). It showcases how to integrate real-time virus scanning into your web application to protect users from malicious files.
 
 ## Architecture Diagram
 
@@ -21,7 +21,7 @@ This is a [Next.js](https://nextjs.org) example application demonstrating file u
          │ (max 3 concurrent for multiupload)
          ▼
 ┌─────────────────┐
-│ AttachmentAV    │
+│ attachmentAV    │
 │ API             │
 └─────────────────┘
 ```
@@ -31,7 +31,7 @@ This is a [Next.js](https://nextjs.org) example application demonstrating file u
 ### Prerequisites
 
 - Node.js 18+ installed
-- An AttachmentAV API key (get one at [https://attachmentav.com](https://attachmentav.com))
+- An attachmentAV API key (get one at [https://attachmentav.com](https://attachmentav.com/subscribe/api/))
 
 ### Step 1: Clone and Install Dependencies
 
@@ -46,7 +46,7 @@ pnpm install
 
 ### Step 2: Configure API Key
 
-Create a `.env.local` file in the root directory and add your AttachmentAV API key:
+Create a `.env.local` file in the root directory and add your attachmentAV API key:
 
 ```bash
 ATTACHMENTAV_API_KEY=your_api_key_here
@@ -112,8 +112,8 @@ The API route handles the server-side logic for single file malware scanning:
 
 1. **Receive File**: Extracts the file from the incoming FormData request
 2. **Convert to Buffer**: Converts the file to an ArrayBuffer for transmission
-3. **Submit to AttachmentAV**:
-   - Sends the binary data to the AttachmentAV API endpoint
+3. **Submit to attachmentAV**:
+   - Sends the binary data to the attachmentAV API endpoint
    - Includes the API key in the `x-api-key` header
    - Sets `Content-Type: application/octet-stream` for binary data
 4. **Process Results**: Analyzes the scan response:
@@ -134,7 +134,7 @@ The multi-upload API route handles parallel scanning of multiple files with conc
    - Queues remaining files until a slot becomes available
 4. **Individual File Processing**: For each file:
    - Converts to ArrayBuffer
-   - Submits to AttachmentAV API
+   - Submits to attachmentAV API
    - Captures scan results or errors
 5. **Aggregate Results**: Collects all scan results and checks for:
    - Infected files → Returns 400 error with details
@@ -155,7 +155,7 @@ Key features:
 - Synchronous scanning ensures malware is detected before the file is processed
 - Error handling for API failures and network issues
 
-### AttachmentAV Integration
+### attachmentAV Integration
 
 The application uses the **synchronous binary scan** endpoint:
 - **Endpoint**: `https://eu.developer.attachmentav.com/v1/scan/sync/binary`
@@ -188,7 +188,7 @@ The API returns a JSON response with:
 
 ## Learn More
 
-- [AttachmentAV Documentation](https://attachmentav.com/docs)
+- [attachmentAV Documentation](https://attachmentav.com/help/virus-malware-scan-api/)
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Next.js API Routes](https://nextjs.org/docs/app/building-your-application/routing/route-handlers)
 

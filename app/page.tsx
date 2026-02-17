@@ -133,7 +133,7 @@ export default function Home() {
             File Upload with Malware Scanning
           </h1>
           <p className="text-lg text-zinc-600 dark:text-zinc-400">
-            Upload files to scan for malware using AttachmentAV
+            Upload files to scan for malware using attachmentAV
           </p>
         </div>
 
